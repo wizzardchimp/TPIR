@@ -1246,7 +1246,6 @@ body.handset {
 .join-info.compact .join-label { margin-top: 8px; }
 .join-info.compact .join-code-big { font-size: 3.2rem; }
 .join-info.compact .join-label strong { color: white; letter-spacing: 0; text-transform: none; font-size: 1rem; }
-.lobby-right { flex: 1; min-width: 0; }
 
 /* ================= Settings console ================= */
 .console-overlay { padding: 18px; }

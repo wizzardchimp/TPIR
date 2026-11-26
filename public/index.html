@@ -170,17 +170,17 @@
       <p class="kicker">Lobby</p>
       <h3 id="join-count">Waiting</h3>
       <div class="lobby-body">
-        <button type="button" class="qr-shot" id="lobby-qr-btn" aria-label="Hide QR code">
-          <img id="lobby-qr" src="/qr.svg" alt="">
-        </button>
-        <div class="lobby-right">
+        <div class="lobby-left">
+          <button type="button" class="qr-shot" id="lobby-qr-btn" aria-label="Hide QR code">
+            <img id="lobby-qr" src="/qr.svg" alt="">
+          </button>
           <div class="join-info compact">
             <p class="join-label">Join at <strong id="lobby-host"></strong></p>
             <p class="join-label">Room code</p>
             <p class="join-code-big" id="lobby-code"></p>
           </div>
-          <div id="lobby-players"></div>
         </div>
+        <div id="lobby-players" data-cols="1"></div>
       </div>
       <button type="button" id="lobby-start" class="lobby-start">Start round 1</button>
     </div>

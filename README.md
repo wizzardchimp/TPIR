@@ -26,6 +26,9 @@ Settings > Show has four looks: Sunburst, Velvet studio, Wood-grain TV and Disco
 ## Effects
 The price reveal, the round results table and the final winner fire party cannons from both bottom corners (confetti, ribbons, stars, dots), plus streamers, star bursts and fireworks, in the colours of the current theme. The winner screen keeps firing every few seconds. Effects are skipped for visitors who prefer reduced motion.
 
+## Lobby and results layout
+The lobby player list and the round results table switch to two columns from 5 players and three columns from 19, so they rarely need scrolling. Results show a rank number for each player and keep reading order down the left column, then the right.
+
 ## Title logo
 The front page shows the Price Is Right logo (`public/img/logo.webp`, transparent background) on every theme, with the host's name above it. Replace that file to change the logo.
 

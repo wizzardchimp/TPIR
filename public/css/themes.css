@@ -792,3 +792,35 @@ body[data-theme="disco"] #screen-title .diamond::after { display: none; }
 body[data-theme="disco"] #screen-title .title-logo { position: absolute; left: 50%; top: 50%; height: 74%; transform: translate(-50%, -50%); filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.7)); }
 
 body[data-theme="disco"] #screen-title .hero::before { width: clamp(60px, 10.5vh, 116px); height: clamp(60px, 10.5vh, 116px); top: -7%; }
+
+/* =====================================================================
+   Two-column lists: lobby players and round results
+   ===================================================================== */
+.lobby-sheet { width: min(1040px, 95vw); }
+.lobby-body { display: grid; grid-template-columns: min(270px, 30vw) minmax(0, 1fr); gap: 30px; align-items: start; margin: 8px 0 18px; }
+.lobby-left { display: grid; gap: 14px; justify-items: start; }
+.lobby-body .qr-shot img { width: min(250px, 28vw); height: min(250px, 28vw); }
+.lobby-left .join-info.compact { margin-bottom: 0; }
+#lobby-players { display: grid; grid-template-columns: 1fr; column-gap: 30px; align-content: start; min-height: 120px; min-width: 0; }
+#lobby-players[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lobby-players[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#lobby-players[data-cols="3"] .lobby-name { font-size: 1.05rem; padding: 6px 0; }
+.lobby-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.result-list { column-gap: 48px; }
+.result-list[data-cols="2"] { column-count: 2; }
+.result-list[data-cols="3"] { column-count: 3; column-gap: 34px; }
+.result-list .result-row { break-inside: avoid; align-items: baseline; }
+.rr-rank { flex: none; width: 1.6em; color: var(--t-gold); font-family: var(--t-display); text-align: center; opacity: 0.9; }
+.rr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result-row.winner .rr-rank { color: var(--t-btn-text); }
+.result-row strong { flex: none; }
+@media (max-width: 900px) {
+  .lobby-body { grid-template-columns: 1fr; }
+  .result-list[data-cols="2"], .result-list[data-cols="3"] { column-count: 1; }
+}
+
+/* Results panel: full screen width so two columns have room (the price star sits in the right-hand gutter) */
+.result-sheet { width: min(1380px, 97vw); max-width: none; }
+.result-list[data-many="yes"] .result-row { padding: 6px 0; font-size: clamp(1rem, 1.55vw, 1.25rem); }
+.result-list[data-many="yes"] .result-row.winner { padding: 8px 14px; margin: 3px 0; }

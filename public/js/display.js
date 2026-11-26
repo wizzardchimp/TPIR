@@ -359,6 +359,8 @@ function paintLobby() {
   document.getElementById('join-count').textContent = n + (n === 1 ? ' player waiting' : ' players waiting') + (away ? ' · ' + away + ' away' : '');
   const list = document.getElementById('lobby-players');
   list.replaceChildren();
+  // two columns once there are a few players, three when the room gets big, so the list rarely needs scrolling
+  list.dataset.cols = n >= 19 ? '3' : n >= 5 ? '2' : '1';
   for (const p of players) {
     const row = document.createElement('div');
     row.className = 'lobby-name';
@@ -623,18 +625,28 @@ function paintRoundResult() {
     return b.points - a.points || a.name.localeCompare(b.name);
   });
   const best = ranked.find((p) => p.points != null);
-  ranked.forEach((p) => {
+  // Two balanced columns once there are a few players: ranks run down the left, then continue down the right
+  const list = document.createElement('div');
+  list.className = 'result-list';
+  list.dataset.cols = ranked.length >= 19 ? '3' : ranked.length >= 5 ? '2' : '1';
+  list.dataset.many = ranked.length >= 14 ? 'yes' : 'no';
+  ranked.forEach((p, i) => {
     const row = document.createElement('div');
     const won = best && p.points != null && p.points === best.points && p.points > 0;
     row.className = 'result-row' + (won ? ' winner' : '');
+    const rank = document.createElement('span');
+    rank.className = 'rr-rank';
+    rank.textContent = p.guessPence == null ? '–' : String(i + 1);
     const name = document.createElement('span');
+    name.className = 'rr-name';
     name.textContent = won ? p.name + ' won' : p.name;
     const detail = document.createElement('strong');
     if (p.guessPence == null) detail.textContent = 'No bid';
     else detail.textContent = TPIR.formatPrice(p.guessPence) + ' · ' + p.points + (p.points === 1 ? ' pt' : ' pts');
-    row.append(name, detail);
-    sheet.append(row);
+    row.append(rank, name, detail);
+    list.append(row);
   });
+  sheet.append(list);
   const cont = document.createElement('button');
   cont.type = 'button';
   cont.className = 'lobby-start';
