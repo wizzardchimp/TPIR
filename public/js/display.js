@@ -10,6 +10,7 @@ let seenTitleCount = null;
 let presented = false;
 let diamondPlayed = false;
 let podiumBurst = false;
+let resetDeadline = 0; // when the leaderboard auto-resets (client clock)
 let podiumStage = 0; // 0 = winner pop-up, 1 = full board
 const recent = {};
 
@@ -869,6 +870,11 @@ function advance() {
   if (step) step.run();
   paintDock();
 }
+function resetCountdownText() {
+  if (!resetDeadline) return '';
+  const left = Math.max(0, Math.ceil((resetDeadline - Date.now()) / 1000));
+  return ' · new session in ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+}
 function paintDock() {
   const bar = document.getElementById('toolbar');
   bar.classList.toggle('hidden', !state || (state.phase === 'title' && !presented));
@@ -886,7 +892,7 @@ function paintDock() {
     stateLine.textContent = n + (n === 1 ? ' player' : ' players');
   } else if (state.phase === 'podium') {
     roundLine.textContent = 'Final board';
-    stateLine.textContent = podiumStage === 0 ? 'Winner' : 'Scores';
+    stateLine.textContent = (podiumStage === 0 ? 'Winner' : 'Scores') + resetCountdownText();
   } else {
     roundLine.textContent = 'Round ' + (state.roundIndex + 1) + ' of ' + state.roundCount;
     if (state.phase === 'guessing') stateLine.textContent = (state.bidsIn ? 'Bids locked' : 'Bids open') + ' · ' + bids + '/' + n + ' in';
@@ -933,6 +939,7 @@ function onCue(name) {
     if (presented) burstConfetti();
   }
   if (name === 'round' && fresh('round') && state.round) goBed(state.round.audio);
+  if (name === 'wipe') { setTimeout(() => location.reload(), 600); return; }
   if (name === 'start') celebrate('start');
   if (name === 'start' && fresh('start')) fadeIntroThenBed(state.startAudio || state.round?.audio || '');
 }
@@ -2080,7 +2087,10 @@ function paintVolIcon() {
   });
 }
 [intro, bed, curtainMusic].forEach((a) => ['play', 'pause', 'ended'].forEach((ev) => a.addEventListener(ev, paintVolIcon)));
-setInterval(paintVolIcon, 400); // sound effects start and end on their own, so keep the icon honest
+setInterval(() => {
+  paintVolIcon();
+  if (resetDeadline && state && state.phase === 'podium') paintDock();
+}, 400); // sound effects start and end on their own, so keep the icon honest
 function setVolumeLevel(level) {
   master = level / VOL_MAX;
   document.getElementById('volume').value = String(level);
@@ -2169,6 +2179,9 @@ socket.on('state', (next) => {
   const play = booted && seq > lastSeq;
   lastSeq = seq;
   state = next;
+  // A new session started (reset button, idle or leaderboard timeout): forget the old host name so it is not re-sent
+  if (play && next.cue && next.cue.name === 'wipe') presenterName = '';
+  resetDeadline = next.autoResetMs ? Date.now() + next.autoResetMs : 0;
   if (presenterName && next.hostName !== presenterName) sendHostName(false);
   if (!hostToken && next.pinRequired === false && !autoAuthSent) {
     autoAuthSent = true;

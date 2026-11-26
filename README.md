@@ -26,6 +26,9 @@ Settings > Show has four looks: Sunburst, Velvet studio, Wood-grain TV and Disco
 ## Effects
 The price reveal, the round results table and the final winner fire party cannons from both bottom corners (confetti, ribbons, stars, dots), plus streamers, star bursts and fireworks, in the colours of the current theme. The winner screen keeps firing every few seconds. Effects are skipped for visitors who prefer reduced motion.
 
+## Auto-reset
+Five minutes after the final leaderboard appears, the game starts a fresh session by itself (new room code, players cleared) and the host screen returns to the host name page. The toolbar shows the countdown. Set `AUTO_RESET_MINUTES` to change the time, or `0` to turn it off.
+
 ## Lobby and results layout
 The lobby player list and the round results table switch to two columns from 5 players and three columns from 19, so they rarely need scrolling. Results show a rank number for each player and keep reading order down the left column, then the right.
 

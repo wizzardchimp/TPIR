@@ -150,6 +150,9 @@ let sessionStartedAt = Date.now();
 let lastActivity = Date.now();
 let hostName = ''; // typed on the welcome card; session state, not stored in any set
 const IDLE_WIPE_MS = 3 * 60 * 60 * 1000;
+// After the final leaderboard has been up this long, start a fresh session (new code, players cleared). 0 turns it off.
+const AUTO_RESET_MS = Math.max(0, Number(process.env.AUTO_RESET_MINUTES ?? 5) * 60 * 1000);
+let podiumAt = 0; // when the final leaderboard appeared
 let cueSeq = 0;
 let cue = { seq: 0, name: '' };
 
@@ -175,6 +178,7 @@ function loadLive() {
   sessionStartedAt = Number(live.sessionStartedAt) || Date.now();
   lastActivity = Number(live.lastActivity) || sessionStartedAt;
   hostName = cleanName(live.hostName);
+  podiumAt = Number(live.podiumAt) || 0;
   if (Array.isArray(live.players)) {
     players = live.players.map((p) => ({
       id: safeId(p.id) || crypto.randomUUID(),
@@ -204,6 +208,7 @@ function persistLive() {
       sessionStartedAt,
       lastActivity,
       hostName,
+      podiumAt,
       players: players.map((p) => ({
         id: p.id,
         token: p.token,
@@ -344,6 +349,7 @@ function publicState() {
     showSubtitle: settings.showSubtitle,
     tagline: displayTagline(),
     hostName,
+    autoResetMs: phase === 'podium' && AUTO_RESET_MS && podiumAt ? Math.max(0, podiumAt + AUTO_RESET_MS - Date.now()) : 0,
     theme: settings.theme,
     startAudio: audioFile(),
     nextAudio: phase === 'revealed' && settings.rounds[roundIndex + 1] ? audioFile() : '',
@@ -819,6 +825,7 @@ io.on('connection', (socket) => {
       clearRoundTimer();
       roundEndsAt = 0;
       phase = 'podium';
+      podiumAt = Date.now();
       pushCue('end');
     } else {
       roundIndex += 1;
@@ -869,6 +876,15 @@ resumeRoundClock();
 setInterval(() => {
   if (Date.now() - lastActivity >= IDLE_WIPE_MS) wipeSession(true);
 }, 15000);
+// Final leaderboard has been shown long enough: back to the host start page with a new session
+setInterval(() => {
+  if (!AUTO_RESET_MS || phase !== 'podium') return;
+  if (!podiumAt) podiumAt = Date.now(); // restored from an older save: start counting now
+  if (Date.now() - podiumAt >= AUTO_RESET_MS) {
+    console.log('Final leaderboard timed out: starting a new session');
+    wipeSession(true);
+  }
+}, 2000);
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Show on http://localhost:${PORT}`);
   console.log(`Data: ${DATA}`);
