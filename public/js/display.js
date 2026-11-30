@@ -155,18 +155,35 @@ function playStinger(file, name) {
 const bells = new Audio('/audio/bells.mp3');
 bells.preload = 'auto';
 let bellsMode = ''; // 'loop' on the title page, 'once' at the start of a round
+let bellsFadeTimer = 0;
+const BELLS_PLAY_MS = 3000; // a round's bells ring for this long, then fade out
+const BELLS_FADE_MS = 1200;
 function xmasOn() {
   return document.body.dataset.theme === 'xmas';
 }
 function playBells(mode) {
   if (!xmasOn() || soundOff) return;
+  clearTimeout(bellsFadeTimer);
   bellsMode = mode;
   bells.loop = mode === 'loop';
   bells.currentTime = 0;
   setGain(bells, 0.9);
   bells.play().then(() => { hideHint(); paintVolIcon(); }).catch(() => {});
+  // At the start of a round the bells must not drown the music: after three seconds they fade out to nothing
+  if (mode === 'once') {
+    bellsFadeTimer = setTimeout(() => {
+      if (bellsMode !== 'once') return;
+      fade(bells, 0, BELLS_FADE_MS).then(() => {
+        if (bellsMode !== 'once') return;
+        bellsMode = '';
+        bells.pause();
+        bells.currentTime = 0;
+      });
+    }, BELLS_PLAY_MS);
+  }
 }
 function stopBells(ms) {
+  clearTimeout(bellsFadeTimer);
   bellsMode = '';
   if (bells.paused) return;
   fade(bells, 0, ms || 400).then(() => {
