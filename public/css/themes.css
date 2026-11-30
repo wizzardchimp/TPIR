@@ -1004,3 +1004,41 @@ body[data-theme="xmas"] #item-title { text-shadow: 2px 2px 0 #c0182b, 5px 5px 0 
 .set-bar .set-play { margin-left: 0; }
 .set-bar .btn { align-self: center; }
 body[data-theme="xmas"] #screen-title .tagline { width: min(1000px, 86vw); font-size: clamp(0.95rem, 1.5vw, 1.3rem); }
+
+/* =====================================================================
+   Roomier, larger text (round screens and across the game)
+   ===================================================================== */
+/* Round screen: more air under the title, bigger sub-heading bullets and source line */
+.points {
+  margin: clamp(1.6rem, 4vh, 3rem) 0 0; padding-left: 1.5rem;
+  font-size: clamp(1.35rem, 2.35vw, 2.2rem); line-height: 1.5;
+}
+.points li + li { margin-top: 0.4em; }
+#item-source { margin: clamp(1.8rem, 4.5vh, 3.2rem) 0 0; font-size: clamp(1.2rem, 2.1vw, 1.95rem); line-height: 1.4; }
+.points:empty + #item-source { margin-top: clamp(1.6rem, 4vh, 2.8rem); }
+
+/* Lists and panels */
+.lobby-name { font-size: 1.5rem; padding: 9px 0; }
+#lobby-players[data-cols="3"] .lobby-name { font-size: 1.2rem; padding: 6px 0; }
+.result-row { font-size: clamp(1.25rem, 2.2vw, 1.9rem); }
+.result-list[data-many="yes"] .result-row { font-size: clamp(1.1rem, 1.75vw, 1.4rem); }
+.guess-row { font-size: clamp(1.15rem, 1.9vw, 1.6rem); }
+.guess-list h2 { font-size: 1.5rem; }
+.score-row, .tick { font-size: 1.25rem; }
+.sheet .sub, .result-head .sub { font-size: 1.1rem; }
+.rule-step p { font-size: clamp(1.1rem, 1.9vw, 1.6rem); }
+.join-label, .join-info.compact .join-label { font-size: 0.95rem; }
+.join-info.compact .join-host { font-size: 1.3rem; }
+
+/* Toolbar */
+.step-round { font-size: 1.12rem; }
+.step-state { font-size: 0.92rem; }
+.toolbar .tool-ghost { font-size: 1.05rem; }
+
+/* Phones */
+.handset .source { font-size: 1.15rem; }
+.handset .points { font-size: 1.25rem; line-height: 1.45; margin-top: 0.9rem; }
+.handset .hint { font-size: 1.05rem; }
+.handset-kicker { font-size: 0.85rem; }
+.mini-row { font-size: 1.12rem; }
+.compare span { font-size: 0.85rem; }
