@@ -74,6 +74,7 @@ function hideHint() {
 function playIntro() {
   if (state && state.phase !== 'title') return;
   setGain(intro, 1);
+  if (xmasOn() && !soundOff) playBells('loop');
   if (soundOff) return; // resumed when sound comes back
   intro.play().then(hideHint).catch(() => {
     document.getElementById('sound-hint').classList.remove('hidden');
@@ -150,74 +151,28 @@ function playStinger(file, name) {
     }
   }, { once: true });
 }
-// ----- Jingle bells (Christmas theme): synthesised sleigh bells, no audio files needed -----
-let jingleCtx = null;
-let jingleOut = null;
-function jingleReady() {
-  if (document.body.dataset.theme !== 'xmas' || soundOff) return null;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  if (!jingleCtx) {
-    jingleCtx = new AC();
-    jingleOut = jingleCtx.createGain();
-    jingleOut.connect(jingleCtx.destination);
-  }
-  if (jingleCtx.state === 'suspended') jingleCtx.resume().catch(() => {});
-  applyJingleGain();
-  return jingleCtx;
+// ----- Sleigh bells (Christmas theme): a recording, looped on the title page and played once at the start of each round -----
+const bells = new Audio('/audio/bells.mp3');
+bells.preload = 'auto';
+let bellsMode = ''; // 'loop' on the title page, 'once' at the start of a round
+function xmasOn() {
+  return document.body.dataset.theme === 'xmas';
 }
-function applyJingleGain() {
-  if (jingleOut) jingleOut.gain.value = Math.max(0, Math.min(1, master * mute * duck));
+function playBells(mode) {
+  if (!xmasOn() || soundOff) return;
+  bellsMode = mode;
+  bells.loop = mode === 'loop';
+  bells.currentTime = 0;
+  setGain(bells, 0.9);
+  bells.play().then(() => { hideHint(); paintVolIcon(); }).catch(() => {});
 }
-function bellStrike(ctx, t, vel) {
-  const base = 2300 + Math.random() * 1100;
-  [1, 1.47, 2.09, 2.76, 3.61].forEach((m, k) => {
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = base * m;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime((0.09 * vel) / (1 + k * 0.7), t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28 + 0.1 * (4 - k) * 0.25);
-    osc.connect(g).connect(jingleOut);
-    osc.start(t);
-    osc.stop(t + 0.6);
+function stopBells(ms) {
+  bellsMode = '';
+  if (bells.paused) return;
+  fade(bells, 0, ms || 400).then(() => {
+    if (!bellsMode) { bells.pause(); bells.currentTime = 0; }
   });
-  // a little metallic rattle on each strike
-  const len = Math.floor(ctx.sampleRate * 0.06);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  const src = ctx.createBufferSource();
-  src.buffer = buf;
-  const hp = ctx.createBiquadFilter();
-  hp.type = 'highpass';
-  hp.frequency.value = 5200;
-  const ng = ctx.createGain();
-  ng.gain.value = 0.18 * vel;
-  src.connect(hp).connect(ng).connect(jingleOut);
-  src.start(t);
 }
-// size: 'small' (a shake), 'big' (a full sleigh ride)
-function jingle(size) {
-  const ctx = jingleReady();
-  if (!ctx) return;
-  const strikes = size === 'big' ? 16 : 7;
-  const pace = size === 'big' ? 0.085 : 0.075;
-  const t0 = ctx.currentTime + 0.03;
-  for (let i = 0; i < strikes; i += 1) {
-    const swell = size === 'big' ? 0.55 + 0.45 * Math.sin((Math.PI * i) / strikes) : 0.5 + 0.5 * (1 - i / strikes);
-    bellStrike(ctx, t0 + i * pace + Math.random() * 0.018, swell);
-  }
-}
-// Gentle bells every so often over the music while the Christmas theme is on
-function scheduleAmbientJingle() {
-  setTimeout(() => {
-    if (document.body.dataset.theme === 'xmas' && presented && !soundOff && !nHeld && (!intro.paused || !bed.paused)) jingle('small');
-    scheduleAmbientJingle();
-  }, 18000 + Math.random() * 22000);
-}
-scheduleAmbientJingle();
 
 // Re-apply the master/mute level to everything that is playing
 function applyMaster() {
@@ -225,7 +180,7 @@ function applyMaster() {
   setGain(bed, bed._gain == null ? 0.85 : bed._gain);
   setGain(curtainMusic, curtainMusic._gain == null ? 0.85 : curtainMusic._gain);
   liveStingers.forEach((audio) => setGain(audio, audio._gain == null ? 1 : audio._gain));
-  applyJingleGain();
+  setGain(bells, bells._gain == null ? 0.9 : bells._gain);
 }
 // M key: fade sound out and pause the music; press again to resume and fade back in.
 let muteAnim = 0;
@@ -246,7 +201,7 @@ function animateMute(to, ms, done) {
 function resumeAudio() {
   const go = (a) => { if (a.paused) a.play().then(hideHint).catch(() => {}); };
   if (!presented) { go(curtainMusic); return; }
-  if (!state || state.phase === 'title') { go(intro); return; }
+  if (!state || state.phase === 'title') { go(intro); if (xmasOn()) playBells('loop'); return; }
   if (bedUrl && bed.src) go(bed);
 }
 function toggleSound() {
@@ -256,7 +211,7 @@ function toggleSound() {
   if (soundOff) {
     animateMute(0, 1400, () => {
       if (!soundOff) return;
-      [intro, bed, curtainMusic].forEach((a) => a.pause());
+      [intro, bed, curtainMusic, bells].forEach((a) => a.pause());
     });
   } else {
     resumeAudio();
@@ -1011,6 +966,7 @@ function onCue(name) {
   if (name === 'round' && fresh('round') && state.round) goBed(state.round.audio);
   if (name === 'wipe') { setTimeout(() => location.reload(), 600); return; }
   if (name === 'start') celebrate('start');
+  if ((name === 'start' || name === 'round') && xmasOn()) playBells('once');
   if (name === 'start' && fresh('start')) fadeIntroThenBed(state.startAudio || state.round?.audio || '');
 }
 // ===== Settings console =====
@@ -1762,6 +1718,7 @@ const THEME_NAMES = { sunburst: 'Sunburst', velvet: 'Velvet studio', tv: 'Wood-g
 function applyTheme(name) {
   const theme = THEME_COLORS[name] ? name : 'sunburst';
   document.body.dataset.theme = theme;
+  if (theme !== 'xmas') stopBells(300);
   fxColors = THEME_COLORS[theme];
 }
 let fxParts = [];
@@ -1924,8 +1881,6 @@ function stopFinalLoop() {
 function celebrate(kind) {
   if (calm) return;
   const later = (ms, fn) => setTimeout(() => { if (fxFocused()) fn(); }, ms);
-  if (kind === 'reveal' || kind === 'final') jingle('big');
-  else if (kind === 'results' || kind === 'start') jingle('small');
   if (kind === 'reveal') {
     cannonShot('left', 1);
     cannonShot('right', 1);
@@ -2163,7 +2118,7 @@ document.getElementById('time-up-min').onclick = () => {
   paintGuessList();
 };
 function audioPlaying() {
-  return [intro, bed, curtainMusic].some((a) => !a.paused && !a.ended) || liveStingers.size > 0;
+  return [intro, bed, curtainMusic, bells].some((a) => !a.paused && !a.ended) || liveStingers.size > 0;
 }
 function paintVolIcon() {
   const level = Math.round(master * VOL_MAX);
@@ -2174,7 +2129,7 @@ function paintVolIcon() {
     svg.dataset.waves = String(nHeld ? Math.min(1, waves) : waves);
   });
 }
-[intro, bed, curtainMusic].forEach((a) => ['play', 'pause', 'ended'].forEach((ev) => a.addEventListener(ev, paintVolIcon)));
+[intro, bed, curtainMusic, bells].forEach((a) => ['play', 'pause', 'ended'].forEach((ev) => a.addEventListener(ev, paintVolIcon)));
 setInterval(() => {
   paintVolIcon();
   if (resetDeadline && state && state.phase === 'podium') paintDock();

@@ -14,7 +14,7 @@ const PORT = Number(process.env.PORT) || 3000;
 // Optional. With no HOST_PIN the host screen is trusted automatically (no PIN prompt).
 const PIN = process.env.HOST_PIN || '';
 const PIN_REQUIRED = Boolean(PIN);
-const AUDIO = new Set(['intro.mp3', 'r1.mp3', 'end.mp3', 'dingding.mp3', 'reveal.mp3', 'scores.mp3']);
+const AUDIO = new Set(['intro.mp3', 'r1.mp3', 'end.mp3', 'dingding.mp3', 'reveal.mp3', 'scores.mp3', 'bells.mp3']);
 const BEDS = ['r1.mp3'];
 
 function dataDir() {
