@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs>
+ <radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#1f7a4d"/><stop offset="1" stop-color="#0a3b27"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9a21b"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e53a4a"/><stop offset="1" stop-color="#9c1424"/></linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bg)"/>
+<g fill="#fff" opacity=".85"><circle cx="60" cy="70" r="4"/><circle cx="150" cy="140" r="3"/><circle cx="260" cy="50" r="3"/><circle cx="380" cy="110" r="5"/><circle cx="500" cy="60" r="3"/><circle cx="550" cy="180" r="4"/><circle cx="90" cy="260" r="3"/><circle cx="520" cy="300" r="3"/><circle cx="40" cy="420" r="4"/><circle cx="560" cy="470" r="3"/><circle cx="300" cy="570" r="3"/><circle cx="120" cy="540" r="4"/><circle cx="470" cy="560" r="3"/><circle cx="220" cy="200" r="2"/><circle cx="430" cy="230" r="2"/></g>
+<ellipse cx="300" cy="500" rx="230" ry="24" fill="#000" opacity=".28"/>
+<rect x="110" y="150" width="380" height="250" rx="22" fill="#cfd3d9"/><rect x="124" y="164" width="352" height="222" rx="12" fill="#0f1220"/>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".5" stop-color="#c04bff"/><stop offset="1" stop-color="#3c8cff"/></linearGradient>
+<rect x="132" y="172" width="336" height="206" rx="8" fill="url(#scr)"/><rect x="262" y="164" width="76" height="14" rx="7" fill="#0f1220"/>
+<path d="M70 400h460l-26 52a24 24 0 0 1-22 14H118a24 24 0 0 1-22-14z" fill="#e3e6ea"/><rect x="250" y="404" width="100" height="10" rx="5" fill="#b9bec6"/>
+<g><path d="M300 150c-60-60-110 0-60 36 30 14 60-12 60-36z" fill="#d62839"/><path d="M300 150c60-60 110 0 60 36-30 14-60-12-60-36z" fill="#b61b2c"/><circle cx="300" cy="152" r="20" fill="#e53a4a"/></g>
+<g fill="url(#gold)"><path d="M470 120l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3z"/></g>
+</svg>

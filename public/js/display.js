@@ -150,12 +150,82 @@ function playStinger(file, name) {
     }
   }, { once: true });
 }
+// ----- Jingle bells (Christmas theme): synthesised sleigh bells, no audio files needed -----
+let jingleCtx = null;
+let jingleOut = null;
+function jingleReady() {
+  if (document.body.dataset.theme !== 'xmas' || soundOff) return null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!jingleCtx) {
+    jingleCtx = new AC();
+    jingleOut = jingleCtx.createGain();
+    jingleOut.connect(jingleCtx.destination);
+  }
+  if (jingleCtx.state === 'suspended') jingleCtx.resume().catch(() => {});
+  applyJingleGain();
+  return jingleCtx;
+}
+function applyJingleGain() {
+  if (jingleOut) jingleOut.gain.value = Math.max(0, Math.min(1, master * mute * duck));
+}
+function bellStrike(ctx, t, vel) {
+  const base = 2300 + Math.random() * 1100;
+  [1, 1.47, 2.09, 2.76, 3.61].forEach((m, k) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = base * m;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime((0.09 * vel) / (1 + k * 0.7), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28 + 0.1 * (4 - k) * 0.25);
+    osc.connect(g).connect(jingleOut);
+    osc.start(t);
+    osc.stop(t + 0.6);
+  });
+  // a little metallic rattle on each strike
+  const len = Math.floor(ctx.sampleRate * 0.06);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 5200;
+  const ng = ctx.createGain();
+  ng.gain.value = 0.18 * vel;
+  src.connect(hp).connect(ng).connect(jingleOut);
+  src.start(t);
+}
+// size: 'small' (a shake), 'big' (a full sleigh ride)
+function jingle(size) {
+  const ctx = jingleReady();
+  if (!ctx) return;
+  const strikes = size === 'big' ? 16 : 7;
+  const pace = size === 'big' ? 0.085 : 0.075;
+  const t0 = ctx.currentTime + 0.03;
+  for (let i = 0; i < strikes; i += 1) {
+    const swell = size === 'big' ? 0.55 + 0.45 * Math.sin((Math.PI * i) / strikes) : 0.5 + 0.5 * (1 - i / strikes);
+    bellStrike(ctx, t0 + i * pace + Math.random() * 0.018, swell);
+  }
+}
+// Gentle bells every so often over the music while the Christmas theme is on
+function scheduleAmbientJingle() {
+  setTimeout(() => {
+    if (document.body.dataset.theme === 'xmas' && presented && !soundOff && !nHeld && (!intro.paused || !bed.paused)) jingle('small');
+    scheduleAmbientJingle();
+  }, 18000 + Math.random() * 22000);
+}
+scheduleAmbientJingle();
+
 // Re-apply the master/mute level to everything that is playing
 function applyMaster() {
   setGain(intro, intro._gain == null ? 1 : intro._gain);
   setGain(bed, bed._gain == null ? 0.85 : bed._gain);
   setGain(curtainMusic, curtainMusic._gain == null ? 0.85 : curtainMusic._gain);
   liveStingers.forEach((audio) => setGain(audio, audio._gain == null ? 1 : audio._gain));
+  applyJingleGain();
 }
 // M key: fade sound out and pause the music; press again to resume and fade back in.
 let muteAnim = 0;
@@ -950,6 +1020,7 @@ let consoleTab = 'rounds';
 let openRoundId = '';
 let beds = [];
 let consoleErr = '';
+let roundsHidden = true; // rounds and prices stay blurred in Settings until the host presses Show rounds
 let meta = { setId: 'default', activeSetId: 'default', sets: [], search: { images: false, prices: false, provider: '' } };
 let editingSetId = '';
 const webUi = {}; // per-round photo/price search UI state (not part of the saved draft)
@@ -1010,6 +1081,7 @@ function loadDraft(settings) {
 }
 function openConsole() {
   consoleErr = '';
+  roundsHidden = true;
   document.getElementById('host-pop').classList.remove('hidden');
   if (draft) renderConsole();
   socket.emit('host:settings', { token: hostToken, setId: editingSetId || undefined });
@@ -1117,6 +1189,11 @@ function renderConsole() {
     pill.onclick = () => switchEditingSet(s.id);
     setBar.append(pill);
   }
+  const eye = el('button', 'btn ghost sm show-rounds' + (roundsHidden ? ' off' : ''), roundsHidden ? 'Show rounds' : 'Hide rounds');
+  eye.type = 'button';
+  eye.title = roundsHidden ? 'Reveal the rounds and prices in this window' : 'Blur the rounds and prices again';
+  eye.onclick = () => { roundsHidden = !roundsHidden; renderConsole(); };
+  setBar.append(eye);
   if (meta.setId !== meta.activeSetId) {
     const play = el('button', 'btn primary sm set-play', 'Play this set');
     play.type = 'button';
@@ -1158,6 +1235,7 @@ function renderConsole() {
   save.onclick = saveConsole;
   foot.append(status, discard, save);
 
+  box.classList.toggle('hide-rounds', roundsHidden);
   box.append(head, setBar, tabs, body, foot);
   body.scrollTop = keep;
   refreshFooter();
@@ -1283,8 +1361,10 @@ function showPanel() {
   return panel;
 }
 function roundsPanel() {
-  const panel = el('div', 'panel');
-  panel.append(el('p', 'sub', 'Played in this order. Click a round to edit it.'));
+  const panel = el('div', 'panel rounds-panel');
+  panel.append(el('p', 'sub', roundsHidden
+    ? 'Rounds and prices are hidden so the audience can\'t see what is coming. Press Show rounds to edit them.'
+    : 'Played in this order. Click a round to edit it.'));
   const list = el('div', 'rcards');
   draft.rounds.forEach((round, i) => list.append(roundCard(round, i)));
   panel.append(list);
@@ -1299,6 +1379,11 @@ function roundsPanel() {
     if (body) body.scrollTop = body.scrollHeight;
   };
   panel.append(add);
+  if (roundsHidden) {
+    list.inert = true;
+    add.inert = true;
+    list.setAttribute('aria-hidden', 'true');
+  }
   return panel;
 }
 function roundCard(round, index) {
@@ -1670,9 +1755,10 @@ const THEME_COLORS = {
   velvet: ['#ffd35c', '#d4a52a', '#fff3d6', '#a82a3d', '#8c1d2c', '#ffffff'],
   tv: ['#e07a1f', '#f3e6c4', '#6b7a2a', '#2c7a7b', '#ffd35c', '#ffffff'],
   disco: ['#ff2e93', '#ffd23f', '#ff9e1f', '#7b2cff', '#ffffff'],
+  xmas: ['#d62839', '#f4c542', '#fff8ec', '#1c8a4d', '#ffffff', '#9fd8ff'],
 };
 let fxColors = THEME_COLORS.sunburst;
-const THEME_NAMES = { sunburst: 'Sunburst', velvet: 'Velvet studio', tv: 'Wood-grain TV', disco: 'Disco floor' };
+const THEME_NAMES = { sunburst: 'Sunburst', velvet: 'Velvet studio', tv: 'Wood-grain TV', disco: 'Disco floor', xmas: 'Christmas' };
 function applyTheme(name) {
   const theme = THEME_COLORS[name] ? name : 'sunburst';
   document.body.dataset.theme = theme;
@@ -1838,6 +1924,8 @@ function stopFinalLoop() {
 function celebrate(kind) {
   if (calm) return;
   const later = (ms, fn) => setTimeout(() => { if (fxFocused()) fn(); }, ms);
+  if (kind === 'reveal' || kind === 'final') jingle('big');
+  else if (kind === 'results' || kind === 'start') jingle('small');
   if (kind === 'reveal') {
     cannonShot('left', 1);
     cannonShot('right', 1);

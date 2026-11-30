@@ -1,0 +1,66 @@
+{
+  "setName": "Xmas special",
+  "theme": "xmas",
+  "titleVersion": 2,
+  "showTitle": "",
+  "showSubtitle": "CHRISTMAS SPECIAL",
+  "tagline": "Merry Christmas! All prices are correct according to {name} so deal with it....",
+  "rounds": [
+    {
+      "id": "xmas-wine",
+      "title": "How much is a glass of mulled wine at the Christmas market?",
+      "short": "Mulled wine",
+      "source": "Christmas market",
+      "points": [],
+      "pricePence": 650,
+      "image": "/rounds/xmas-wine.svg",
+      "audio": "r1.mp3"
+    },
+    {
+      "id": "xmas-hamper",
+      "title": "How much is the most expensive hamper at Fortnum & Mason?",
+      "short": "Hamper",
+      "source": "Fortnum & Mason website",
+      "points": [],
+      "pricePence": 250000,
+      "image": "/rounds/xmas-hamper.svg",
+      "audio": "r1.mp3"
+    },
+    {
+      "id": "xmas-macbook",
+      "title": "How much is the most expensive, highly specified MacBook Pro at the Apple Store?",
+      "short": "MacBook Pro",
+      "source": "Apple Store",
+      "points": [
+        "Top spec chip, memory and storage"
+      ],
+      "pricePence": 750000,
+      "image": "/rounds/xmas-macbook.svg",
+      "audio": "r1.mp3"
+    },
+    {
+      "id": "xmas-peloton",
+      "title": "How much is the latest Peloton bike?",
+      "short": "Peloton",
+      "source": "Peloton website",
+      "points": [
+        "Latest model, to buy"
+      ],
+      "pricePence": 230000,
+      "image": "/rounds/xmas-peloton.svg",
+      "audio": "r1.mp3"
+    },
+    {
+      "id": "xmas-wwatchers",
+      "title": "How much is one month of Weight Watchers?",
+      "short": "Weight Watchers",
+      "source": "WW website",
+      "points": [
+        "One month subscription"
+      ],
+      "pricePence": 2000,
+      "image": "/rounds/xmas-scales.svg",
+      "audio": "r1.mp3"
+    }
+  ]
+}

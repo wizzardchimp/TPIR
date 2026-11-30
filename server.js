@@ -26,9 +26,9 @@ const DATA = dataDir();
 const UPLOADS = path.join(DATA, 'uploads');
 const SETTINGS_FILE = path.join(DATA, 'settings.json'); // legacy single-set file
 const SETS_DIR = path.join(DATA, 'sets');
-const SET_IDS = ['default', 'set2', 'set3'];
-const THEMES = ['sunburst', 'velvet', 'tv', 'disco'];
-const SET_DEFAULT_NAMES = { default: 'Default', set2: 'Set 2', set3: 'Set 3' };
+const SET_IDS = ['default', 'set2', 'set3', 'xmas'];
+const THEMES = ['sunburst', 'velvet', 'tv', 'disco', 'xmas'];
+const SET_DEFAULT_NAMES = { default: 'Default', set2: 'Set 2', set3: 'Set 3', xmas: 'Xmas special' };
 const LIVE_FILE = path.join(DATA, 'live.json');
 fs.mkdirSync(UPLOADS, { recursive: true });
 fs.mkdirSync(SETS_DIR, { recursive: true });

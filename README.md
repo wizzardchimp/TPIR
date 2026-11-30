@@ -20,8 +20,11 @@ npm start
 - `S` guesses, `Q` join code, `F` fullscreen, `M` fades sound out and pauses the music, press again to resume and fade in (on the host-name page, `M` plays or stops the waiting music, which is off by default); `-` / `=` lower and raise the volume (10 steps); **hold `N`** to mute while it is held. The gear opens Settings (rounds, show text, players, session). **Reset session** at the top of Settings issues a new room code and disconnects every player.
 - Players join with the QR, `yourdomain/ABC`, or by typing the 3-letter room code on `/play`.
 
+## Xmas special
+The fourth game set is a Christmas special (five rounds, Christmas theme, festive artwork). Pick it in Settings and press Play this set. The prices in `sets/xmas.json` are estimates, so check them before the show. Jingle bells are synthesised in the browser (Christmas theme only): a shake at round start and results, a longer jingle on the price reveal and winner, and soft bells every 20-40 seconds over the music. In Settings the rounds and prices are blurred until you press Show rounds, so the audience cannot see what is coming.
+
 ## Game styles
-Settings > Show has four looks: Sunburst, Velvet studio, Wood-grain TV and Disco floor. The choice restyles the whole game (welcome card, title, rounds, price reveal, results, final board and the phones), previews live behind the settings window and is saved per game set (`theme` in the set JSON). Styles live in `public/css/themes.css`; each theme is a block of colour/font tokens (`--t-*`) plus a little decoration.
+Settings > Show has five looks: Sunburst, Velvet studio, Wood-grain TV, Disco floor and Christmas. The choice restyles the whole game (welcome card, title, rounds, price reveal, results, final board and the phones), previews live behind the settings window and is saved per game set (`theme` in the set JSON). Styles live in `public/css/themes.css`; each theme is a block of colour/font tokens (`--t-*`) plus a little decoration.
 
 ## Effects
 The price reveal, the round results table and the final winner fire party cannons from both bottom corners (confetti, ribbons, stars, dots), plus streamers, star bursts and fireworks, in the colours of the current theme. The winner screen keeps firing every few seconds. Effects are skipped for visitors who prefer reduced motion.
