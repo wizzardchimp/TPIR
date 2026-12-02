@@ -73,7 +73,22 @@ function baselineSet(id) {
   return readJson(path.join(ROOT, 'sets', id + '.json'));
 }
 function loadSet(id) {
-  return normalizeSettings(readJson(path.join(SETS_DIR, id + '.json')) || baselineSet(id), id);
+  const base = baselineSet(id);
+  const file = path.join(SETS_DIR, id + '.json');
+  const saved = readJson(file);
+  // A baseline can carry a restoreToken. When the saved copy does not carry the same token, it is backed up once and the
+  // baseline from git takes over again. Later saves record the token, so they are kept as normal.
+  if (saved && base && base.restoreToken && saved.restoreToken !== base.restoreToken) {
+    try {
+      fs.copyFileSync(file, path.join(SETS_DIR, 'backup-' + id + '-' + Date.now() + '.json'));
+      fs.unlinkSync(file);
+      console.log('Restored set "' + id + '" from git (previous copy backed up in ' + SETS_DIR + ')');
+    } catch (err) {
+      console.error('Could not restore set ' + id + ':', err.message);
+    }
+    return normalizeSettings(base, id);
+  }
+  return normalizeSettings(saved || base, id);
 }
 function persistSet(id, data) {
   try {
@@ -479,6 +494,8 @@ function applySettings(payload, setId) {
     tagline: String(payload.tagline || '').trim().slice(0, 140),
     rounds,
   };
+  const baseToken = (baselineSet(setId) || {}).restoreToken;
+  if (baseToken) next.restoreToken = baseToken;
   persistSet(setId, next);
   if (setId === activeSetId) {
     settings = next;

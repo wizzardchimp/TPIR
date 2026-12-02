@@ -61,6 +61,27 @@
       "pricePence": 2000,
       "image": "/rounds/xmas-scales.svg",
       "audio": "r1.mp3"
+    },
+    {
+      "id": "xmas-prison",
+      "title": "How much does one prisoner cost for a year?",
+      "short": "Prisoner",
+      "source": "Home Office",
+      "points": [],
+      "pricePence": 5652500,
+      "image": "/rounds/prison.webp",
+      "audio": "r1.mp3"
+    },
+    {
+      "id": "xmas-fraud",
+      "title": "How much money is stolen from victims in the West Midlands per week?",
+      "short": "Fraud",
+      "source": "Cyber and fraud offences",
+      "points": [],
+      "pricePence": 100000000,
+      "image": "/rounds/fraud.png",
+      "audio": "r1.mp3"
     }
-  ]
+  ],
+  "restoreToken": "xmas-deck-2026-12-restore-1"
 }

@@ -23,6 +23,9 @@ npm start
 ## Xmas special
 The fourth game set is a Christmas special (five rounds, Christmas theme, festive artwork). Pick it in Settings and press Play this set. The prices in `sets/xmas.json` are estimates, so check them before the show. Sleigh bells (`bells.mp3`, extracted from a supplied clip at 1.32x speed) loop over the title page and play at the start of every round (full level for 3 seconds, then fade to silence), in the Christmas theme only. In Settings the rounds and prices are blurred until you press Show rounds, so the audience cannot see what is coming.
 
+## Restoring a set from git
+A set file in `sets/` can carry a `restoreToken`. If the saved copy on the volume does not carry the same token, the next start backs it up (`backup-<set>-<time>.json` in the sets folder) and uses the file from git instead; edits saved afterwards are kept. Change the token to push a restore again.
+
 ## Game styles
 Settings > Show has five looks: Sunburst, Velvet studio, Wood-grain TV, Disco floor and Christmas. The choice restyles the whole game (welcome card, title, rounds, price reveal, results, final board and the phones), previews live behind the settings window and is saved per game set (`theme` in the set JSON). Styles live in `public/css/themes.css`; each theme is a block of colour/font tokens (`--t-*`) plus a little decoration.
 
